@@ -3,59 +3,16 @@
 // Why hand-rolled: Anthropic's directory lists local servers as plugins whose
 // files must each be small, few and readable (no node_modules, nothing
 // minified). This server needs only four methods (initialize, ping,
-// tools/list, tools/call), so the protocol fits in this file. scripts/smoke.js
+// tools/list, tools/call), so the protocol fits in this file. Argument
+// validation is shared with the app's remote endpoint (schema.mjs). scripts/smoke.js
 // drives it with the official SDK client, which is what proves conformance.
 //
 // Transport: newline-delimited JSON-RPC 2.0 on stdin/stdout. stdout carries
 // protocol messages only; anything diagnostic goes to stderr.
 
+import { validateArgs, toolListing } from './schema.mjs';
+
 const SUPPORTED_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-
-/**
- * Validate tool arguments against the small JSON Schema subset our tools use:
- * type (string/integer/number/boolean), enum, pattern, minimum, maximum,
- * required. Returns an error message, or null when valid. Unknown properties
- * are ignored rather than rejected, so a client adding fields can't break us.
- */
-export function validateArgs(schema, args) {
-  if (args === null || typeof args !== 'object' || Array.isArray(args)) return 'Arguments must be an object.';
-  for (const key of schema.required || []) {
-    if (args[key] === undefined || args[key] === null || args[key] === '') return `"${key}" is required.`;
-  }
-  for (const [key, rule] of Object.entries(schema.properties || {})) {
-    const v = args[key];
-    if (v === undefined || v === null) continue;
-    switch (rule.type) {
-      case 'string':
-        if (typeof v !== 'string') return `"${key}" must be text.`;
-        if (rule.pattern && !new RegExp(rule.pattern).test(v)) return `"${key}" ${rule.patternMessage || 'has the wrong format'}.`;
-        if (rule.enum && !rule.enum.includes(v)) return `"${key}" must be one of: ${rule.enum.join(', ')}.`;
-        break;
-      case 'integer':
-        if (!Number.isInteger(v)) return `"${key}" must be a whole number.`;
-        // fall through to range checks
-      case 'number':
-        if (typeof v !== 'number' || !Number.isFinite(v)) return `"${key}" must be a number.`;
-        if (rule.minimum !== undefined && v < rule.minimum) return `"${key}" must be at least ${rule.minimum}.`;
-        if (rule.maximum !== undefined && v > rule.maximum) return `"${key}" must be at most ${rule.maximum}.`;
-        break;
-      case 'boolean':
-        if (typeof v !== 'boolean') return `"${key}" must be true or false.`;
-        break;
-    }
-  }
-  return null;
-}
-
-/** The schema as sent to clients: our private hints (patternMessage) removed. */
-function publicSchema(schema) {
-  const properties = {};
-  for (const [k, rule] of Object.entries(schema.properties || {})) {
-    const { patternMessage, ...rest } = rule;
-    properties[k] = rest;
-  }
-  return { type: 'object', properties, ...(schema.required?.length ? { required: schema.required } : {}) };
-}
 
 /**
  * Start serving. `tools` is an array of
@@ -89,15 +46,7 @@ export function serveStdio({ name, title, version, instructions, tools }) {
         reply(id, {});
         return;
       case 'tools/list':
-        reply(id, {
-          tools: tools.map((t) => ({
-            name: t.name,
-            title: t.title,
-            description: t.description,
-            inputSchema: publicSchema(t.inputSchema),
-            annotations: t.annotations
-          }))
-        });
+        reply(id, { tools: tools.map(toolListing) });
         return;
       case 'tools/call': {
         const tool = byName.get(params?.name);

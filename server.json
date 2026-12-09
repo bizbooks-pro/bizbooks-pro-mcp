@@ -8,12 +8,12 @@
     "url": "https://github.com/bizbooks-pro/bizbooks-pro-mcp",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/bizbooks-pro/bizbooks-pro-mcp/releases/download/v0.2.0/bizbooks-pro-0.2.0.mcpb",
-      "fileSha256": "76846d8bd0048dd68ef4c92031df4abd911c96701c17ce08f5d1f7d6d784997a",
+      "identifier": "https://github.com/bizbooks-pro/bizbooks-pro-mcp/releases/download/v0.2.1/bizbooks-pro-0.2.1.mcpb",
+      "fileSha256": "70a6dccf155f44200dba94e95634b1461d890f8fdd43137b5cf9842416ce2c77",
       "transport": {
         "type": "stdio"
       }

@@ -43,10 +43,11 @@ To disconnect, revoke the "Claude (AI assistant)" key in Company Settings → AP
 
 ## How it works
 
-The plugin starts one local process: `node server/index.mjs`. That process has **no dependencies** beyond Node.js itself, and its source is the four readable files in `server/`:
+The plugin starts one local process: `node server/index.mjs`. That process has **no dependencies** beyond Node.js itself, and its source is the five readable files in `server/`:
 
 - `index.mjs`: starts the server and reads its configuration from the environment.
-- `mcp.mjs`: the Model Context Protocol over stdio (initialize, ping, tools/list, tools/call) and argument validation.
+- `mcp.mjs`: the Model Context Protocol over stdio (initialize, ping, tools/list, tools/call).
+- `schema.mjs`: argument validation for every tool call.
 - `tools.mjs`: the sixteen read-only tools and the BizBooks Pro endpoint each one calls.
 - `client.mjs`: the HTTP client.
 

@@ -21,7 +21,7 @@ import { tools } from './tools.mjs';
 import { serveStdio } from './mcp.mjs';
 
 // Keep in step with package.json; scripts/build-mcpb.js refuses a mismatch.
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 
 // Build the client lazily so a missing key surfaces as a readable tool error
 // in the assistant instead of a process that exits before it can say why.

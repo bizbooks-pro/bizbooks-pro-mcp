@@ -1,7 +1,7 @@
 {
   "name": "bizbooks-pro",
   "displayName": "BizBooks Pro",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Ask Claude about your BizBooks Pro books: profit and loss, balance sheet, receivables and payables aging, and any customer, vendor, invoice, bill or transaction. Read-only.",
   "author": {
     "name": "BizBooks LLC",

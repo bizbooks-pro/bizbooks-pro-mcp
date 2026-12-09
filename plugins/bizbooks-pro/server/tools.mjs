@@ -1,4 +1,7 @@
-// Tool definitions for the BizBooks Pro MCP server.
+// Tool definitions for the BizBooks Pro MCP servers: the local stdio server
+// (mcp-server/, Claude plugin + .mcpb) and the in-app remote endpoint
+// (services/mcpRemote.js). Canonical copy: mcp-server's builds copy this file.
+// It must stay dependency-free and side-effect-free.
 //
 // READ-ONLY on purpose. An assistant that can read the books answers "who owes
 // us money?" and "how did Q3 compare?" safely; one that can post entries can
@@ -8,7 +11,7 @@
 // Each tool maps to one endpoint on the server-side API-key allowlist
 // (middleware/apiKeyAuth.js). Parameter names are snake_case for the assistant
 // and translated to whatever the endpoint expects. Schemas are plain JSON
-// Schema, validated by validateArgs() in mcp.mjs.
+// Schema, validated by validateArgs() in schema.mjs.
 
 const MAX_ROWS = 200;
 const DATE = { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', patternMessage: 'must be a date in YYYY-MM-DD form' };
