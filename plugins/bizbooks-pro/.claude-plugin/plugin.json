@@ -1,0 +1,51 @@
+{
+  "name": "bizbooks-pro",
+  "displayName": "BizBooks Pro",
+  "version": "0.2.0",
+  "description": "Ask Claude about your BizBooks Pro books: profit and loss, balance sheet, receivables and payables aging, and any customer, vendor, invoice, bill or transaction. Read-only.",
+  "author": {
+    "name": "BizBooks LLC",
+    "email": "support@bizbooks.pro",
+    "url": "https://www.bizbooks.pro"
+  },
+  "homepage": "https://www.bizbooks.pro/claude.html",
+  "repository": "https://github.com/bizbooks-pro/bizbooks-pro-mcp",
+  "license": "MIT",
+  "keywords": [
+    "accounting",
+    "bookkeeping",
+    "finance",
+    "small business",
+    "invoices",
+    "financial statements",
+    "gaap"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://www.bizbooks.pro/docs/integrations.html#claude",
+  "supportUrl": "https://www.bizbooks.pro/contact.html",
+  "privacyPolicyUrl": "https://www.bizbooks.pro/legal/privacy.html",
+  "network": {
+    "hosts": [
+      "localhost",
+      "*.cloud.bizbooks.pro",
+      "*.cloud.kantivo.app",
+      "bizbooks-demo.onrender.com"
+    ]
+  },
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "BizBooks Pro API key",
+      "description": "Read-only key from BizBooks Pro: Company Settings → API Keys → Set up Claude. Starts with bb_live_.",
+      "sensitive": true,
+      "required": true
+    },
+    "base_url": {
+      "type": "string",
+      "title": "BizBooks Pro address",
+      "description": "Leave as is for the desktop app. Cloud edition: your cloud address, e.g. https://yourcompany.cloud.bizbooks.pro",
+      "default": "http://localhost:3000",
+      "required": false
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "bizbooks-pro",
+  "description": "Official BizBooks Pro plugins for Claude, from BizBooks LLC.",
+  "owner": {
+    "name": "BizBooks LLC",
+    "email": "support@bizbooks.pro"
+  },
+  "plugins": [
+    {
+      "name": "bizbooks-pro",
+      "source": "./plugins/bizbooks-pro",
+      "description": "Ask Claude about your BizBooks Pro books: profit and loss, balance sheet, receivables and payables aging, and any customer, vendor, invoice, bill or transaction. Read-only."
+    }
+  ]
+}
