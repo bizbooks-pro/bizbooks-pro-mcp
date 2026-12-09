@@ -23,6 +23,18 @@ BizBooks Pro is GAAP-compliant double-entry accounting software for small busine
 
 Every tool is annotated `readOnlyHint: true`.
 
+### Ready-made prompts
+
+One-click commands in Claude (the + menu, or type `/`):
+
+| Prompt | What it asks for |
+|---|---|
+| `monthly_review` | A one-screen review of a month (default: last month): results vs the month before, cash, who owes you, bills due, anything unusual |
+| `collections_list` | Overdue customer invoices, oldest first, with who to contact first |
+| `bills_due` | Bills overdue and due in the next 30 days (or any window) |
+| `quarter_comparison` | This quarter to date vs last quarter |
+| `books_health_check` | A bookkeeper-style check: trial balance, A/R and A/P tie-outs, odd balances |
+
 ## Requirements
 
 - BizBooks Pro (or its Kantivo edition) **3.13.0 or later**, on any plan.
@@ -43,11 +55,12 @@ To disconnect, revoke the "Claude (AI assistant)" key in Company Settings → AP
 
 ## How it works
 
-The plugin starts one local process: `node server/index.mjs`. That process has **no dependencies** beyond Node.js itself, and its source is the five readable files in `server/`:
+The plugin starts one local process: `node server/index.mjs`. That process has **no dependencies** beyond Node.js itself, and its source is the six readable files in `server/`:
 
 - `index.mjs`: starts the server and reads its configuration from the environment.
-- `mcp.mjs`: the Model Context Protocol over stdio (initialize, ping, tools/list, tools/call).
+- `mcp.mjs`: the Model Context Protocol over stdio (initialize, ping, tools/list, tools/call, prompts/list, prompts/get).
 - `schema.mjs`: argument validation for every tool call.
+- `prompts.mjs`: the five ready-made prompts (text only; they call nothing themselves).
 - `tools.mjs`: the sixteen read-only tools and the BizBooks Pro endpoint each one calls.
 - `client.mjs`: the HTTP client.
 

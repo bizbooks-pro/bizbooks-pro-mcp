@@ -2,8 +2,9 @@
 //
 // Why hand-rolled: Anthropic's directory lists local servers as plugins whose
 // files must each be small, few and readable (no node_modules, nothing
-// minified). This server needs only four methods (initialize, ping,
-// tools/list, tools/call), so the protocol fits in this file. Argument
+// minified). This server needs only six methods (initialize, ping,
+// tools/list, tools/call, prompts/list, prompts/get), so the protocol fits in
+// this file. Argument
 // validation is shared with the app's remote endpoint (schema.mjs). scripts/smoke.js
 // drives it with the official SDK client, which is what proves conformance.
 //
@@ -11,6 +12,7 @@
 // protocol messages only; anything diagnostic goes to stderr.
 
 import { validateArgs, toolListing } from './schema.mjs';
+import { prompts, promptListing, getPrompt } from './prompts.mjs';
 
 const SUPPORTED_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -36,7 +38,7 @@ export function serveStdio({ name, title, version, instructions, tools }) {
         const asked = params?.protocolVersion;
         reply(id, {
           protocolVersion: SUPPORTED_VERSIONS.includes(asked) ? asked : SUPPORTED_VERSIONS[0],
-          capabilities: { tools: { listChanged: false } },
+          capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
           serverInfo: { name, title, version },
           instructions
         });
@@ -47,6 +49,16 @@ export function serveStdio({ name, title, version, instructions, tools }) {
         return;
       case 'tools/list':
         reply(id, { tools: tools.map(toolListing) });
+        return;
+      case 'prompts/list':
+        reply(id, { prompts: prompts.map(promptListing) });
+        return;
+      case 'prompts/get':
+        try {
+          reply(id, getPrompt(params?.name, params?.arguments || {}));
+        } catch (e) {
+          fail(id, -32602, e.message);
+        }
         return;
       case 'tools/call': {
         const tool = byName.get(params?.name);
