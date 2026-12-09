@@ -1,0 +1,37 @@
+# Publish server.json to the official MCP registry (registry.modelcontextprotocol.io).
+# Runs when a release is published, or by hand. GitHub's OIDC token proves the
+# repo belongs to the bizbooks-pro org, so no secret is stored anywhere.
+name: Publish to MCP registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher --version
+
+      - name: Check the release asset matches server.json
+        run: |
+          url=$(jq -r '.packages[0].identifier' server.json)
+          want=$(jq -r '.packages[0].fileSha256' server.json)
+          got=$(curl -fsSL "$url" | sha256sum | cut -d' ' -f1)
+          echo "asset $url"
+          test "$want" = "$got" || { echo "SHA-256 mismatch: server.json $want, asset $got"; exit 1; }
+
+      - name: Publish
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
