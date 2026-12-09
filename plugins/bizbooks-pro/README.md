@@ -50,13 +50,12 @@ The plugin starts one local process: `node server/index.mjs`. That process has *
 - `tools.mjs`: the sixteen read-only tools and the BizBooks Pro endpoint each one calls.
 - `client.mjs`: the HTTP client.
 
-**Network activity, completely:** the server makes HTTP `GET` requests to the BizBooks Pro address you configure, and nowhere else. By default that is `http://localhost:3000`, the BizBooks Pro app on your own computer. For cloud-edition customers it is your own cloud address. To try the plugin on sample books, the address can be the public BizBooks Pro demo, `https://bizbooks-demo.onrender.com`. Each request carries your API key in an `Authorization: Bearer` header. The server sends no telemetry, writes no files, runs no other programs, and does not read anything from your environment except the three settings below.
+**Network activity, completely:** the server makes HTTP `GET` requests to the BizBooks Pro address you configure, and nowhere else. By default that is `http://localhost:3000`, the BizBooks Pro app on your own computer. For cloud-edition customers it is your own cloud address. To try the plugin on sample books, the address can be the public BizBooks Pro demo, `https://bizbooks-demo.onrender.com`. Each request carries your API key in an `Authorization: Bearer` header. The server sends no telemetry, writes no files, runs no other programs, and reads only the two plugin settings below, which Claude passes to it.
 
 | Setting | Environment variable | Purpose |
 |---|---|---|
-| BizBooks Pro API key (sensitive) | `BIZBOOKS_API_KEY` | Authenticates to your BizBooks Pro company |
-| BizBooks Pro address | `BIZBOOKS_URL` | Where BizBooks Pro is running |
-| (fixed) | `BIZBOOKS_PRODUCT_NAME` | Product name used in messages |
+| BizBooks Pro API key (sensitive) | `CLAUDE_PLUGIN_OPTION_API_KEY` | Authenticates to your BizBooks Pro company |
+| BizBooks Pro address | `CLAUDE_PLUGIN_OPTION_BASE_URL` | Where BizBooks Pro is running |
 
 What the key can reach is decided by BizBooks Pro itself, not by this plugin: read-only keys may call only an explicit list of read endpoints.
 

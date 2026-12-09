@@ -20,18 +20,10 @@
     "financial statements",
     "gaap"
   ],
-  "icon": "./assets/icon.png",
+  "icon": ".claude-plugin/icon.png",
   "documentationUrl": "https://www.bizbooks.pro/docs/integrations.html#claude",
   "supportUrl": "https://www.bizbooks.pro/contact.html",
   "privacyPolicyUrl": "https://www.bizbooks.pro/legal/privacy.html",
-  "network": {
-    "hosts": [
-      "localhost",
-      "*.cloud.bizbooks.pro",
-      "*.cloud.kantivo.app",
-      "bizbooks-demo.onrender.com"
-    ]
-  },
   "userConfig": {
     "api_key": {
       "type": "string",

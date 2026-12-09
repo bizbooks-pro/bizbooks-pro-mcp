@@ -7,11 +7,14 @@
 // locally, authenticated with a company-scoped API key. Nothing passes through
 // BizBooks servers.
 //
-// Config (environment, set by the connector or plugin settings):
-//   BIZBOOKS_API_KEY       required  read-only key from Company Settings → API Keys
-//   BIZBOOKS_URL           optional  default http://localhost:3000; a cloud-edition
-//                                    address (https://<slug>.cloud.bizbooks.pro) also works
-//   BIZBOOKS_PRODUCT_NAME  optional  "BizBooks Pro" or "Kantivo", used in messages
+// Config (environment, set from the plugin / extension settings). The names are
+// the ones Anthropic's directory allows a plugin to pass (CLAUDE_PLUGIN_OPTION_
+// + the userConfig key); the .mcpb manifest uses the same names so there is
+// one code path.
+//   CLAUDE_PLUGIN_OPTION_API_KEY   required  read-only key from Company Settings → API Keys
+//   CLAUDE_PLUGIN_OPTION_BASE_URL  optional  default http://localhost:3000; a cloud-edition
+//                                            address (https://<slug>.cloud.bizbooks.pro) also works
+//   BIZBOOKS_PRODUCT_NAME          optional  "Kantivo" in the Kantivo .mcpb; default "BizBooks Pro"
 
 import { createClient, PRODUCT } from './client.mjs';
 import { tools } from './tools.mjs';
@@ -24,7 +27,10 @@ const VERSION = '0.2.0';
 // in the assistant instead of a process that exits before it can say why.
 let api;
 function getApi() {
-  if (!api) api = createClient({ baseUrl: process.env.BIZBOOKS_URL, apiKey: process.env.BIZBOOKS_API_KEY });
+  if (!api) api = createClient({
+    baseUrl: process.env.CLAUDE_PLUGIN_OPTION_BASE_URL,
+    apiKey: process.env.CLAUDE_PLUGIN_OPTION_API_KEY
+  });
   return api;
 }
 

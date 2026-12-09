@@ -6,9 +6,8 @@
         "${CLAUDE_PLUGIN_ROOT}/server/index.mjs"
       ],
       "env": {
-        "BIZBOOKS_API_KEY": "${user_config.api_key}",
-        "BIZBOOKS_URL": "${user_config.base_url}",
-        "BIZBOOKS_PRODUCT_NAME": "BizBooks Pro"
+        "CLAUDE_PLUGIN_OPTION_API_KEY": "${user_config.api_key}",
+        "CLAUDE_PLUGIN_OPTION_BASE_URL": "${user_config.base_url}"
       }
     }
   }
