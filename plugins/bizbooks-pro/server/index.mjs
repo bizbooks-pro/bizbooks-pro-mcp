@@ -11,17 +11,17 @@
 // the ones Anthropic's directory allows a plugin to pass (CLAUDE_PLUGIN_OPTION_
 // + the userConfig key); the .mcpb manifest uses the same names so there is
 // one code path.
-//   CLAUDE_PLUGIN_OPTION_API_KEY   required  read-only key from Company Settings → API Keys
+//   CLAUDE_PLUGIN_OPTION_API_KEY   required  key from Company Settings → API Keys (read, or read + prepare drafts)
 //   CLAUDE_PLUGIN_OPTION_BASE_URL  optional  default http://localhost:3000; a cloud-edition
 //                                            address (https://<slug>.cloud.bizbooks.pro) also works
 //   BIZBOOKS_PRODUCT_NAME          optional  "Kantivo" in the Kantivo .mcpb; default "BizBooks Pro"
 
 import { createClient, PRODUCT } from './client.mjs';
-import { tools } from './tools.mjs';
+import { tools, instructionsFor } from './tools.mjs';
 import { serveStdio } from './mcp.mjs';
 
 // Keep in step with package.json; scripts/build-mcpb.js refuses a mismatch.
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 
 // Build the client lazily so a missing key surfaces as a readable tool error
 // in the assistant instead of a process that exits before it can say why.
@@ -38,11 +38,9 @@ serveStdio({
   name: 'bizbooks-pro',
   title: PRODUCT,
   version: VERSION,
-  instructions:
-    `Read-only access to one company's books in ${PRODUCT} (GAAP double-entry). ` +
-    'Prefer the report tools (profit_and_loss, balance_sheet, ar_aging, ap_aging, trial_balance) ' +
-    'for questions about performance or position; use list/search tools for specific records. ' +
-    "Amounts are in the company's home currency unless a record says otherwise. " +
-    'This connector cannot create, change or delete anything.',
+  // The app may not be open yet when Claude starts this process, so what the key
+  // allows is not known here. Every tool is listed; the app refuses what the key
+  // does not cover, with a message that says how to change it.
+  instructions: instructionsFor(PRODUCT, null),
   tools: tools.map((t) => ({ ...t, run: (args) => t.run(getApi(), args) }))
 });

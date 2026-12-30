@@ -9,7 +9,7 @@
     {
       "name": "bizbooks-pro",
       "source": "./plugins/bizbooks-pro",
-      "description": "Ask Claude about your BizBooks Pro books: profit and loss, balance sheet, receivables and payables aging, and any customer, vendor, invoice, bill or transaction. Read-only."
+      "description": "Ask Claude about your BizBooks Pro books: profit and loss, balance sheet, receivables and payables aging, and any customer, vendor, invoice, bill or transaction. Claude can also prepare entries, which post only when you approve them in BizBooks Pro."
     }
   ]
 }

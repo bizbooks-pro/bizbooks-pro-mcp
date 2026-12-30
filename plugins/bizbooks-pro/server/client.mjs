@@ -26,16 +26,23 @@ export function createClient({ baseUrl, apiKey } = {}) {
   }
   const root = String(baseUrl || DEFAULT_URL).trim().replace(/\/+$/, '');
 
-  async function get(path, params = {}) {
+  function get(path, params = {}) {
     const url = new URL(root + path);
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
     }
+    return request(path, url);
+  }
 
+  const post = (path, body) =>
+    request(path, root + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  async function request(path, url, init = {}) {
     let res;
     try {
       res = await fetch(url, {
-        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
+        ...init,
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json', ...(init.headers || {}) },
         signal: AbortSignal.timeout(TIMEOUT_MS)
       });
     } catch (e) {
@@ -47,7 +54,8 @@ export function createClient({ baseUrl, apiKey } = {}) {
         );
       }
       if (e?.name === 'TimeoutError') {
-        throw new BizBooksError(`${PRODUCT} did not answer within ${TIMEOUT_MS / 1000}s.`);
+        throw new BizBooksError(`${PRODUCT} did not answer within ${TIMEOUT_MS / 1000}s.` +
+          (init.method === 'POST' ? ' It may still have gone through: check list_drafts (or the customer or vendor list) before trying again.' : ''));
       }
       throw new BizBooksError(`Request to ${PRODUCT} failed: ${e.message}`);
     }
@@ -60,6 +68,23 @@ export function createClient({ baseUrl, apiKey } = {}) {
       const serverMsg = body?.error || body?.message || `HTTP ${res.status}`;
       if (res.status === 401) {
         throw new BizBooksError(`${PRODUCT} rejected the API key: ${serverMsg}`, 401);
+      }
+      if (res.status === 403 && /not available to API keys/i.test(serverMsg) && path.startsWith('/api/assistant/')) {
+        throw new BizBooksError(
+          `This installation of ${PRODUCT} is too old to take drafts from AI assistants. ` +
+            `Install the latest version of ${PRODUCT} and try again.`,
+          403
+        );
+      }
+      if (res.status === 403 && /does not have the '(stage|write)' scope/i.test(serverMsg)) {
+        throw new BizBooksError(
+          `This connection is read-only, so nothing was prepared. To let Claude prepare drafts, open ${PRODUCT}, go to ` +
+            'Company Settings → API Keys, create a key with "Prepare drafts" access, and paste it into this connector\'s settings.',
+          403
+        );
+      }
+      if (res.status === 403 && body?.feature === 'api_access' && init.method === 'POST') {
+        throw new BizBooksError('Preparing drafts from an AI assistant needs the Professional plan or above. Reading works on every plan.', 403);
       }
       // Both 403s below come from installs older than the 2026-12 build that
       // added the reports to the allowlist and opened read keys to every plan.
@@ -82,5 +107,5 @@ export function createClient({ baseUrl, apiKey } = {}) {
     return body;
   }
 
-  return { get, baseUrl: root };
+  return { get, post, baseUrl: root };
 }

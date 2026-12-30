@@ -2,18 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.bizbooks-pro/bizbooks-pro",
   "title": "BizBooks Pro",
-  "description": "Read-only access to BizBooks Pro accounting: P&L, balance sheet, aging, invoices, bills.",
+  "description": "Ask about your BizBooks Pro books, and prepare invoices, bills and entries for your approval.",
   "websiteUrl": "https://www.bizbooks.pro/claude.html",
   "repository": {
     "url": "https://github.com/bizbooks-pro/bizbooks-pro-mcp",
     "source": "github"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/bizbooks-pro/bizbooks-pro-mcp/releases/download/v0.3.0/bizbooks-pro-0.3.0.mcpb",
-      "fileSha256": "c6fb29f860ef3221c001c89e16dfe6b057b14ecf44998ee702a9dd216fd3182d",
+      "identifier": "https://github.com/bizbooks-pro/bizbooks-pro-mcp/releases/download/v0.4.0/bizbooks-pro-0.4.0.mcpb",
+      "fileSha256": "9371fe20f2f24b6395219dd0bc89f6c78c72111939766ac51cae539497b9187a",
       "transport": {
         "type": "stdio"
       }

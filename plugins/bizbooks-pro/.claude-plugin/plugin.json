@@ -1,8 +1,8 @@
 {
   "name": "bizbooks-pro",
   "displayName": "BizBooks Pro",
-  "version": "0.3.0",
-  "description": "Ask Claude about your BizBooks Pro books: profit and loss, balance sheet, receivables and payables aging, and any customer, vendor, invoice, bill or transaction. Read-only.",
+  "version": "0.4.0",
+  "description": "Ask Claude about your BizBooks Pro books: profit and loss, balance sheet, receivables and payables aging, and any customer, vendor, invoice, bill or transaction. Claude can also prepare entries, which post only when you approve them in BizBooks Pro.",
   "author": {
     "name": "BizBooks LLC",
     "email": "support@bizbooks.pro",
@@ -28,7 +28,7 @@
     "api_key": {
       "type": "string",
       "title": "BizBooks Pro API key",
-      "description": "Read-only key from BizBooks Pro: Company Settings → API Keys → Set up Claude. Starts with bb_live_.",
+      "description": "Key from BizBooks Pro (read only, or read and prepare drafts): Company Settings → API Keys → Set up Claude. Starts with bb_live_.",
       "sensitive": true,
       "required": true
     },

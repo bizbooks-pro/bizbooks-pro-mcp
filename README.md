@@ -2,7 +2,9 @@
 
 Ask Claude about your BizBooks Pro books in plain English, with answers drawn from your actual ledger: "How did this quarter compare with last?", "Who is more than 60 days overdue?", "What did we spend with our top five vendors this year?"
 
-BizBooks Pro is GAAP-compliant double-entry accounting software for small businesses, sold as a Windows desktop app and as a hosted cloud edition. This plugin connects Claude to one company's books. It is **read-only**: it can run reports and look up records, but it cannot create, change or delete anything.
+BizBooks Pro is GAAP-compliant double-entry accounting software for small businesses, sold as a Windows desktop app and as a hosted cloud edition. This plugin connects Claude to one company's books. It runs reports and looks up records. If you give it a "Read and prepare drafts" key, it can also prepare invoices, bills, checks, payments and journal entries. **It never posts them:** each draft waits in BizBooks Pro under **Tools → AI Staged** until a person clicks Approve.
+
+**Separate from BizBuddy.** You chat in Claude, on your own Claude account and its limits. BizBuddy, the assistant inside BizBooks Pro, is a different assistant with its own allowance; a Claude plan does not power it.
 
 ## What it can do
 
@@ -21,7 +23,19 @@ BizBooks Pro is GAAP-compliant double-entry accounting software for small busine
 | `list_accounts` | Chart of accounts with balances |
 | `search_transactions` | Posted transactions by date, account, text, type or amount |
 
-Every tool is annotated `readOnlyHint: true`.
+| `list_drafts` | Drafts prepared for approval, and whether each was approved or declined |
+
+These are annotated `readOnlyHint: true`. The following need a "Read and prepare drafts" key and are annotated `readOnlyHint: false`:
+
+| Tool | What it does |
+|---|---|
+| `draft_invoice`, `draft_bill`, `draft_check` | Prepares the document for approval |
+| `draft_customer_payment`, `draft_bill_payment` | Prepares the record of a payment for approval. It never sends money |
+| `draft_journal_entry` | Prepares a balanced journal entry for approval |
+| `discard_draft` | Withdraws a draft that is still waiting |
+| `add_customer`, `add_vendor` | Adds a contact right away (no money moves). An existing name is returned, not duplicated |
+
+There is no tool that posts, edits, voids or deletes a ledger entry, and no API key can approve a draft.
 
 ### Ready-made prompts
 
@@ -37,13 +51,14 @@ One-click commands in Claude (the + menu, or type `/`):
 
 ## Requirements
 
-- BizBooks Pro (or its Kantivo edition) **3.13.0 or later**, on any plan.
+- BizBooks Pro (or its Kantivo edition) **3.13.0 or later**, on any plan, for reading.
+- **3.23.26 or later** on Professional or above, for preparing drafts.
 - Node.js 18 or later on the computer running Claude.
 - On the desktop edition, BizBooks Pro must be open while you use the plugin.
 
 ## Setup
 
-1. In BizBooks Pro open **Company Settings → API Keys** and click **Set up Claude**. A read-only key is created and shown once. Copy it.
+1. In BizBooks Pro open **Company Settings → API Keys** and click **Set up Claude**. Choose **Read and prepare drafts** or **Read only**. The key is shown once. Copy it.
 2. Install this plugin from the Claude directory, or in Claude Code run:
    ```
    /plugin install bizbooks-pro --marketplace bizbooks-pro/bizbooks-pro-mcp
@@ -61,21 +76,21 @@ The plugin starts one local process: `node server/index.mjs`. That process has *
 - `mcp.mjs`: the Model Context Protocol over stdio (initialize, ping, tools/list, tools/call, prompts/list, prompts/get).
 - `schema.mjs`: argument validation for every tool call.
 - `prompts.mjs`: the five ready-made prompts (text only; they call nothing themselves).
-- `tools.mjs`: the sixteen read-only tools and the BizBooks Pro endpoint each one calls.
+- `tools.mjs`: the tools and the BizBooks Pro endpoint each one calls.
 - `client.mjs`: the HTTP client.
 
-**Network activity, completely:** the server makes HTTP `GET` requests to the BizBooks Pro address you configure, and nowhere else. By default that is `http://localhost:3000`, the BizBooks Pro app on your own computer. For cloud-edition customers it is your own cloud address. To try the plugin on sample books, the address can be the public BizBooks Pro demo, `https://bizbooks-demo.onrender.com`. Each request carries your API key in an `Authorization: Bearer` header. The server sends no telemetry, writes no files, runs no other programs, and reads only the two plugin settings below, which Claude passes to it.
+**Network activity, completely:** the server makes HTTP requests to the BizBooks Pro address you configure, and nowhere else: `GET` to read, and `POST` to prepare a draft, withdraw one, or add a customer or vendor. By default that is `http://localhost:3000`, the BizBooks Pro app on your own computer. For cloud-edition customers it is your own cloud address. To try the plugin on sample books, the address can be the public BizBooks Pro demo, `https://bizbooks-demo.onrender.com`. Each request carries your API key in an `Authorization: Bearer` header. The server sends no telemetry, writes no files, runs no other programs, and reads only the two plugin settings below, which Claude passes to it.
 
 | Setting | Environment variable | Purpose |
 |---|---|---|
 | BizBooks Pro API key (sensitive) | `CLAUDE_PLUGIN_OPTION_API_KEY` | Authenticates to your BizBooks Pro company |
 | BizBooks Pro address | `CLAUDE_PLUGIN_OPTION_BASE_URL` | Where BizBooks Pro is running |
 
-What the key can reach is decided by BizBooks Pro itself, not by this plugin: read-only keys may call only an explicit list of read endpoints.
+What the key can reach is decided by BizBooks Pro itself, not by this plugin: each kind of key may call only an explicit list of endpoints. A read-only key can only read; a drafting key can leave drafts and add contacts, but cannot post to the ledger or approve a draft.
 
 ## Privacy Policy
 
-- **Data collection.** The plugin itself collects nothing. It reads accounting records from your own BizBooks Pro installation only when Claude calls one of its tools in your conversation.
+- **Data collection.** The plugin itself collects nothing. It reads accounting records from your own BizBooks Pro installation, and sends drafts to it, only when Claude calls one of its tools in your conversation.
 - **Usage and storage.** Records the plugin reads are returned to Claude to answer your question. The plugin stores nothing: no cache, no logs, no files. Your API key is stored by Claude in its secure storage, because it is declared as a sensitive setting.
 - **Third-party sharing.** On the desktop edition, nothing is sent to BizBooks LLC; the plugin talks only to BizBooks Pro on your computer. On the cloud edition, requests go to your own hosted BizBooks Pro account. What Claude reads becomes part of your conversation with Claude and is handled under Anthropic's terms and privacy policy, as anything else you share with Claude would be.
 - **Retention.** The plugin retains nothing after a request completes.
